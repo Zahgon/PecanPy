@@ -45,8 +45,7 @@ class SparseRWGraph(SparseGraph):
             calling this function.
 
         """
-        _, unnormalized_probs = get_nbrs(indptr, indices, data, cur_idx)
-        return unnormalized_probs / unnormalized_probs.sum()
+        pass
 
     @staticmethod
     @njit(nogil=True)
@@ -103,31 +102,7 @@ class SparseRWGraph(SparseGraph):
         noise_threshold_ary,
     ):
         """Calculate node2vec+ transition probabilities."""
-        nbrs_idx, unnormalized_probs = get_nbrs(indptr, indices, data, cur_idx)
-        if prev_idx is not None:  # 2nd order biased walk
-            prev_ptr = np.where(nbrs_idx == prev_idx)[0]
-            src_nbrs_idx, src_nbrs_wts = get_nbrs(indptr, indices, data, prev_idx)
-            out_ind, t = isnotin_extended(
-                nbrs_idx,
-                src_nbrs_idx,
-                src_nbrs_wts,
-                noise_threshold_ary,
-            )  # determine out edges
-            out_ind[prev_ptr] = False  # exclude prevstate from out biases
-
-            # compute out biases
-            alpha = 1 / q + (1 - 1 / q) * t[out_ind]
-
-            # suppress noisy edges
-            alpha[
-                unnormalized_probs[out_ind] < noise_threshold_ary[cur_idx]
-            ] = np.minimum(1, 1 / q)
-            unnormalized_probs[out_ind] *= alpha  # apply out biases
-            unnormalized_probs[prev_ptr] /= p  # apply the return bias
-
-        normalized_probs = unnormalized_probs / unnormalized_probs.sum()
-
-        return normalized_probs
+        pass
 
 
 @njit(nogil=True)
@@ -255,41 +230,4 @@ def isnotin_extended(ptr_ary1, ptr_ary2, wts_ary2, noise_thresholds):
             the out biases
 
     """
-    indicator = np.ones(ptr_ary1.size, dtype=boolean)
-    t = np.zeros(ptr_ary1.size, dtype=np.float32)
-    idx2 = 0
-    for idx1 in range(ptr_ary1.size):
-        if idx2 >= ptr_ary2.size:  # end of ary2
-            break
-
-        ptr1 = ptr_ary1[idx1]
-        ptr2 = ptr_ary2[idx2]
-
-        if ptr1 < ptr2:
-            continue
-
-        elif ptr1 == ptr2:  # found a matching value
-            # If connection is not loose, identify as an in-edge
-            if wts_ary2[idx2] >= noise_thresholds[ptr2]:
-                indicator[idx1] = False
-            else:
-                t[idx1] = wts_ary2[idx2] / noise_thresholds[ptr2]
-            idx2 += 1
-
-        elif ptr1 > ptr2:
-            # Sweep through ptr_ary2 until ptr2 catch up on ptr1
-            for j in range(idx2 + 1, ptr_ary2.size):
-                ptr2 = ptr_ary2[j]
-                if ptr2 == ptr1:
-                    if wts_ary2[j] >= noise_thresholds[ptr2]:
-                        indicator[idx1] = False
-                    else:
-                        t[idx1] = wts_ary2[j] / noise_thresholds[ptr2]
-                    idx2 = j + 1
-                    break
-
-                elif ptr2 > ptr1:
-                    idx2 = j
-                    break
-
-    return indicator, t
+    pass

@@ -32,12 +32,12 @@ class BaseGraph:
     @property
     def nodes(self) -> List[str]:
         """Return the list of node IDs."""
-        return self._node_ids
+        pass
 
     @property
     def num_nodes(self) -> int:
         """Return the number of nodes in the graph."""
-        return len(self.nodes)
+        pass
 
     @property
     def num_edges(self) -> int:
@@ -50,7 +50,7 @@ class BaseGraph:
     @property
     def density(self) -> float:
         """Return the edge density of the graph."""
-        return self.num_edges / self.num_nodes / (self.num_nodes - 1)
+        pass
 
     def set_node_ids(
         self,
@@ -143,19 +143,17 @@ class AdjlstGraph(BaseGraph):
     @property
     def edges_iter(self) -> Iterator[Tuple[int, int, float]]:
         """Return an iterator that iterates over all edges."""
-        for head, head_nbrs in enumerate(self._data):
-            for tail in sorted(head_nbrs):
-                yield head, tail, head_nbrs[tail]
+        pass
 
     @property
     def edges(self) -> List[Tuple[int, int, float]]:
         """Return a list of triples (head, tail, weight) representing edges."""
-        return list(self.edges_iter)
+        pass
 
     @property
     def num_edges(self):
         """Return the number of edges in the graph."""
-        return self._num_edges
+        pass
 
     @staticmethod
     def _read_edge_line(
@@ -216,8 +214,7 @@ class AdjlstGraph(BaseGraph):
 
     def get_node_idx(self, node_id: str) -> int:
         """Get index of the node and create new node when necessary."""
-        self.add_node(node_id)
-        return self._node_idmap[node_id]
+        pass
 
     def add_node(self, node_id: str):
         """Create a new node.
@@ -230,10 +227,7 @@ class AdjlstGraph(BaseGraph):
             Does not raise error even if the node alrealy exists.
 
         """
-        if node_id not in self._node_idmap:
-            self._node_idmap[node_id] = self.num_nodes
-            self.nodes.append(node_id)
-            self._data.append({})
+        pass
 
     def _add_edge_from_idx(self, idx1: int, idx2: int, weight: float):
         """Add an edge based on the head and tail node index with weight."""
@@ -373,17 +367,7 @@ class AdjlstGraph(BaseGraph):
             An adjacency graph object representing the adjacency matrix.
 
         """
-        g = cls(**kwargs)
-
-        # Setup node idmap in the order of node_ids
-        for node_id in node_ids:
-            g.add_node(node_id)
-
-        # Fill in edge data
-        for idx1, idx2 in zip(*np.where(adj_mat != 0)):
-            g._add_edge_from_idx(idx1, idx2, adj_mat[idx1, idx2])
-
-        return g
+        pass
 
 
 class SparseGraph(BaseGraph):
@@ -415,10 +399,7 @@ class SparseGraph(BaseGraph):
     @property
     def num_edges(self) -> int:
         """Return the number of edges in the graph."""
-        if self.indptr is not None:
-            return self.indptr[-1]
-        else:
-            raise ValueError("Empty graph.")
+        pass
 
     def read_edg(
         self,
@@ -504,10 +485,7 @@ class SparseGraph(BaseGraph):
                 graph to be converted.
 
         """
-        g = cls(**kwargs)
-        g.set_node_ids(adjlst_graph.nodes)
-        g.indptr, g.indices, g.data = adjlst_graph.to_csr()
-        return g
+        pass
 
     @classmethod
     def from_mat(cls, adj_mat: AdjMat, node_ids: List[str], **kwargs):
@@ -521,11 +499,7 @@ class SparseGraph(BaseGraph):
             node_ids(:obj:`list` of str): node ID list
 
         """
-        g = cls(**kwargs)
-        g.set_node_ids(node_ids)
-        adjlst_graph = AdjlstGraph.from_mat(adj_mat, node_ids)
-        g.indptr, g.indices, g.data = adjlst_graph.to_csr()
-        return g
+        pass
 
 
 class DenseGraph(BaseGraph):
@@ -563,26 +537,22 @@ class DenseGraph(BaseGraph):
     @property
     def num_edges(self) -> int:
         """Return the number of edges in the graph."""
-        if self.nonzero is not None:
-            return self.nonzero.sum()
-        else:
-            raise ValueError("Empty graph.")
+        pass
 
     @property
     def data(self) -> Optional[AdjMat]:
         """Return the adjacency matrix."""
-        return self._data
+        pass
 
     @data.setter
     def data(self, data: AdjMat):
         """Set adjacency matrix and the corresponding nonzero matrix."""
-        self._data = data.astype(float)
-        self._nonzero = np.array(self._data != 0, dtype=bool)
+        pass
 
     @property
     def nonzero(self) -> Optional[AdjNonZeroMat]:
         """Return the nonzero mask for the adjacency matrix."""
-        return self._nonzero
+        pass
 
     def read_npz(self, path: str, weighted: bool, implicit_ids: bool = False):
         """Read ``.npz`` file and create dense graph.
@@ -637,10 +607,7 @@ class DenseGraph(BaseGraph):
                 graph to be converted.
 
         """
-        g = cls(**kwargs)
-        g.set_node_ids(adjlst_graph.nodes)
-        g.data = adjlst_graph.to_dense()
-        return g
+        pass
 
     @classmethod
     def from_mat(cls, adj_mat: AdjMat, node_ids: List[str], **kwargs):
@@ -651,7 +618,4 @@ class DenseGraph(BaseGraph):
             node_ids(:obj:`list` of str): node ID list
 
         """
-        g = cls(**kwargs)
-        g.data = adj_mat
-        g.set_node_ids(node_ids)
-        return g
+        pass

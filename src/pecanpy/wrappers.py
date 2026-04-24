@@ -13,15 +13,6 @@ class Timer:
         """Call timer decorator."""
 
         def wrapper(*args, **kwargs):
-            start = time.time()
-            result = func(*args, **kwargs)
-            duration = time.time() - start
-
-            hrs = int(duration // 3600)
-            mins = int(duration % 3600 // 60)
-            secs = duration % 60
-            print(f"Took {hrs:02d}:{mins:02d}:{secs:05.2f} to {self.name}")
-
-            return result
+            pass
 
         return wrapper if self.verbose else func

@@ -272,22 +272,7 @@ class Base(BaseGraph):
                 vector. The index is the same as that for the graph.
 
         """
-        timed_walk = Timer("generate walks", verbose)(self.simulate_walks)
-        timed_w2v = Timer("train embeddings", verbose)(Word2Vec)
-
-        walks = timed_walk(num_walks, walk_length)
-        w2v = timed_w2v(
-            walks,
-            vector_size=dim,
-            window=window_size,
-            sg=1,
-            min_count=0,
-            workers=self.workers,
-            epochs=epochs,
-            seed=self.random_state,
-        )
-
-        return w2v.wv[self.nodes]
+        pass
 
 
 class FirstOrderUnweighted(Base, SparseRWGraph):

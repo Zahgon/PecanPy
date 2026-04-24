@@ -83,36 +83,4 @@ class DenseRWGraph(DenseGraph):
         noise_threshold_ary,
     ):
         """Calculate node2vec+ transition probabilities."""
-        cur_nbrs_ind = nonzero[cur_idx]
-        unnormalized_probs = data[cur_idx].copy()
-
-        if prev_idx is not None:  # 2nd order biased walks
-            prev_nbrs_weight = data[prev_idx].copy()
-
-            # Note: we assume here the network is undirected, hence the edge
-            # weight connecting the next to prev is the same as the reverse.
-            out_ind = cur_nbrs_ind & (prev_nbrs_weight < noise_threshold_ary)
-            out_ind[prev_idx] = False  # exclude previous state from out biases
-
-            # print("CURRENT: ", cur_idx)
-            # print("INOUT: ", np.where(out_ind)[0])
-            # print("NUM INOUT: ", out_ind.sum(), "\n")
-
-            t = prev_nbrs_weight[out_ind] / noise_threshold_ary[out_ind]
-            # optional nonlinear parameterization
-            # b = 1; t = b * t / (1 - (b - 1) * t)
-
-            # compute out biases
-            alpha = 1 / q + (1 - 1 / q) * t
-
-            # suppress noisy edges
-            alpha[
-                unnormalized_probs[out_ind] < noise_threshold_ary[cur_idx]
-            ] = np.minimum(1, 1 / q)
-            unnormalized_probs[out_ind] *= alpha  # apply out biases
-            unnormalized_probs[prev_idx] /= p  # apply the return bias
-
-        unnormalized_probs = unnormalized_probs[cur_nbrs_ind]
-        normalized_probs = unnormalized_probs / unnormalized_probs.sum()
-
-        return normalized_probs
+        pass
